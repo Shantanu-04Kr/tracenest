@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register - Missing Child Finder</title>
+  <style>
+    :root {
+      --card-bg: #fffaf3;
+      --page-bg: linear-gradient(135deg, #ffb88c, #de6262);
+      --accent: #ff7043;
+      --muted: #5f4b3a;
+      --danger: #c62828;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: var(--page-bg);
+      background-attachment: fixed;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+      color: #3e2723;
+    }
+
+    .card {
+      width: 420px;
+      background: var(--card-bg);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      backdrop-filter: blur(8px);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 22px;
+      color: #4e342e;
+      text-align: center;
+    }
+
+    .lead {
+      margin: 6px 0 16px 0;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      color: #4e342e;
+      margin-top: 8px;
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    input[type="email"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #e6d5c3;
+      font-size: 14px;
+      background: #fff7ee;
+    }
+
+    textarea { resize: vertical; }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: none;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.3s;
+    }
+
+    button:hover {
+      background: #ff5722;
+      transform: scale(1.02);
+    }
+
+    button.alt {
+      background: #ffe0b2;
+      color: #4e342e;
+      border: 1px solid #ffcc80;
+    }
+
+    .msg {
+      min-height: 18px;
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    .msg.error { color: var(--danger); }
+    .msg.success { color: green; }
+
+    .footer {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <header>
+      <h1>Register Your Details</h1>
+      <p class="lead">Help us by registering your contact details. It helps connect missing child cases faster.</p>
+    </header>
+
+    <form id="registerForm" novalidate>
+      <label for="role">I am a</label>
+      <select id="role" required>
+        <option value="">-- Select role --</option>
+        <option value="Shopkeeper">Shopkeeper</option>
+        <option value="Police">Police</option>
+        <option value="NGO">NGO</option>
+        <option value="Local Person">Local Person</option>
+      </select>
+
+      <label for="name">Full Name</label>
+      <input id="name" type="text" placeholder="Enter your full name" maxlength="50" required />
+
+      <label for="pincode">Pincode</label>
+      <input id="pincode" type="text" placeholder="6-digit pincode" maxlength="6" required />
+
+      <label for="address">Address</label>
+      <textarea id="address" rows="3" placeholder="Street, landmark, city" required></textarea>
+
+      <label for="email">Gmail</label>
+      <input id="email" type="email" placeholder="example@gmail.com" required />
+
+      <label for="phone">Phone Number</label>
+      <input id="phone" type="tel" placeholder="10-digit mobile number" maxlength="10" required />
+
+      <div id="formMsg" class="msg"></div>
+
+      <div class="actions">
+        <button id="submitBtn" type="button">Submit</button>
+        <button id="resetBtn" type="button" class="alt">Reset</button>
+      </div>
+    </form>
+
+    <footer class="footer">
+      <small>We store your details only to help contact you in case of missing child reports. Data is protected.</small>
+    </footer>
+  </div>
+<script>
+  const form = document.getElementById("registerForm");
+  const role = document.getElementById("role");
+  const nameEl = document.getElementById("name");
+  const pincode = document.getElementById("pincode");
+  const address = document.getElementById("address");
+  const email = document.getElementById("email");
+  const phone = document.getElementById("phone");
+  const submitBtn = document.getElementById("submitBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  const formMsg = document.getElementById("formMsg");
+
+  function isValidName(s) { return typeof s === "string" && s.trim().length >= 2; }
+  function isValidPincode(p) { return /^[0-9]{6}$/.test(p); }
+  function isValidPhone(ph) { return /^[0-9]{10}$/.test(ph); }
+  function isValidEmail(e) { return /^[\w.-]+@gmail\.com$/.test(e); }
+
+  function showMessage(text, type = "error") {
+    formMsg.textContent = text;
+    formMsg.className = "msg " + (type === "error" ? "error" : "success");
+  }
+
+  function clearMessage() {
+    formMsg.textContent = "";
+    formMsg.className = "msg";
+  }
+
+  submitBtn.addEventListener("click", async () => {
+    clearMessage();
+
+    const payload = {
+      role: role.value,
+      name: nameEl.value.trim(),
+      pincode: pincode.value.trim(),
+      address: address.value.trim(),
+      email: email.value.trim(),
+      phone: phone.value.trim(),
+    };
+
+    if (!payload.role) return showMessage("Please select your role.");
+    if (!isValidName(payload.name)) return showMessage("Enter a valid name (min 2 characters).");
+    if (!isValidPincode(payload.pincode)) return showMessage("Enter a valid 6-digit pincode.");
+    if (!payload.address || payload.address.length < 6) return showMessage("Enter a valid address.");
+    if (!isValidEmail(payload.email)) return showMessage("Enter a valid Gmail address.");
+    if (!isValidPhone(payload.phone)) return showMessage("Enter a valid 10-digit phone number.");
+
+    try {
+      const res = await fetch("http://127.0.0.1:5000/submit-register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          role: payload.role,
+          Gmail: payload.email, // 👈 match Flask field
+          name: payload.name,
+          pincode: payload.pincode,
+          address: payload.address,
+          phone: payload.phone,
+        }),
+      });
+
+      if (res.ok) {
+        showMessage("✅ Data stored successfully in Excel!", "success");
+        form.reset();
+      } else {
+        showMessage("⚠️ Server error. Please check your Flask backend.");
+      }
+    } catch (err) {
+      showMessage("⚠️ Cannot connect to Flask. Make sure it's running.");
+    }
+  });
+
+  resetBtn.addEventListener("click", () => {
+    form.reset();
+    clearMessage();
+  });
+</script>
+
+
+  </body>
+</html>

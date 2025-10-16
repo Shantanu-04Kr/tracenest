@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Missing Child Dashboard</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      background: #fff8f0;
+      margin: 0;
+      color: #5a2e0f;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: #ff9e67;
+      color: white;
+      padding: 14px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .search-bar {
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+      gap: 8px;
+    }
+
+    .search-bar input {
+      width: 260px;
+      padding: 10px;
+      border: 1px solid #f5c2a0;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    .search-bar button {
+      padding: 10px 16px;
+      background: #ff7f50;
+      border: none;
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .search-bar button:hover {
+      background: #ff5c2d;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 18px;
+      padding: 20px;
+    }
+
+    .card {
+      background: #fff3e0;
+      border: 2px solid #fbc997;
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      transition: transform 0.2s;
+      cursor: pointer;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+    }
+
+    .photo {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid #f5c2a0;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+
+    .info h3 {
+      margin: 4px 0;
+      color: #ff7f50;
+      text-align: center;
+    }
+
+    .info p {
+      margin: 4px 0;
+      font-size: 14px;
+    }
+
+    .no-data {
+      text-align: center;
+      color: #8b5e3c;
+      margin-top: 30px;
+    }
+
+    /* --- Modal Styling --- */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.6);
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background: #fffefb;
+      border-radius: 12px;
+      padding: 20px;
+      max-width: 500px;
+      width: 90%;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      animation: pop 0.25s ease-out;
+    }
+
+    @keyframes pop {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal img {
+      width: 100%;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      object-fit: cover;
+      border: 1px solid #fbc997;
+    }
+
+    .modal h2 {
+      text-align: center;
+      color: #ff7f50;
+      margin-bottom: 8px;
+    }
+
+    .modal p {
+      margin: 6px 0;
+      font-size: 15px;
+      color: #5a2e0f;
+    }
+
+    .close-btn {
+      background: #ff7f50;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: bold;
+      float: right;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .close-btn:hover {
+      background: #ff5722;
+    }
+
+    /* --- Chat Box Styling --- */
+    .chat-box {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 320px;
+      background: #fff3e0;
+      border: 2px solid #fbc997;
+      border-radius: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      display: flex;
+      flex-direction: column;
+      z-index: 2000;
+    }
+
+    .chat-header {
+      background: #ff9e67;
+      color: white;
+      padding: 10px;
+      text-align: center;
+      border-radius: 12px 12px 0 0;
+      font-weight: bold;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      max-height: 240px;
+      padding: 10px;
+      font-size: 14px;
+    }
+
+    .chat-messages div {
+      margin-bottom: 8px;
+      padding: 6px 8px;
+      border-radius: 6px;
+    }
+
+    .user-msg {
+      background: #ffe1c0;
+      text-align: right;
+    }
+
+    .other-msg {
+      background: #fff;
+      border: 1px solid #fbc997;
+    }
+
+    .chat-input {
+      display: flex;
+      border-top: 1px solid #fbc997;
+    }
+
+    .chat-input input {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 0 0 0 12px;
+      font-size: 14px;
+    }
+
+    .chat-input button {
+      background: #ff9e67;
+      color: white;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 0 0 12px 0;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .chat-input button:hover {
+      background: #ff7f50;
+    }
+  </style>
+</head>
+
+<body>
+  <header>🧒 Missing Child Complaints Dashboard</header>
+
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search by name, location or contact">
+    <button onclick="filterComplaints()">Search</button>
+  </div>
+
+  <div class="container" id="complaintContainer">
+    <p class="no-data">Loading complaints...</p>
+  </div>
+
+  <!-- --- Modal Section --- -->
+  <div class="modal" id="detailModal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeModal()">Close ✖</button>
+      <img id="modalPhoto" src="" alt="Child Photo">
+      <h2 id="modalName"></h2>
+      <p><b>Age:</b> <span id="modalAge"></span></p>
+      <p><b>Last Seen:</b> <span id="modalLocation"></span></p>
+      <p><b>Date & Time:</b> <span id="modalDatetime"></span></p>
+      <p><b>Description:</b> <span id="modalDesc"></span></p>
+      <p><b>Filled By:</b> <span id="modalFilledBy"></span></p>
+      <p><b>Contact:</b> <span id="modalContact"></span></p>
+      <p><b>Reported On:</b> <span id="modalTimestamp"></span></p>
+    </div>
+  </div>
+
+  <!-- --- Chat Box --- -->
+  <div class="chat-box">
+    <div class="chat-header">💬 Live Chat</div>
+    <div class="chat-messages" id="chatMessages">Loading messages...</div>
+    <div class="chat-input">
+      <input type="text" id="chatInput" placeholder="Type a message...">
+      <button onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+
+ <script>
+  // ========== COMPLAINT & CHAT ==========
+  let allComplaints = [];
+
+  async function loadComplaints() {
+    const container = document.getElementById("complaintContainer");
+    container.innerHTML = "<p class='no-data'>Loading complaints...</p>";
+
+    try {
+      const res = await fetch("http://127.0.0.1:5000/get-complaints");
+      const data = await res.json();
+      allComplaints = data;
+      displayComplaints(data);
+    } catch {
+      container.innerHTML = "<p class='no-data'>⚠️ Unable to load complaints.</p>";
+    }
+  }
+
+  function displayComplaints(list) {
+    const container = document.getElementById("complaintContainer");
+    if (!list.length) {
+      container.innerHTML = "<p class='no-data'>No complaints found.</p>";
+      return;
+    }
+
+    container.innerHTML = "";
+    list.forEach(item => {
+      const photoSrc = item["Photo Filename"]
+        ? `http://127.0.0.1:5000/photo/${item["Photo Filename"]}`
+        : "https://via.placeholder.com/250x200?text=No+Photo";
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <img src="${photoSrc}" class="photo" alt="Photo">
+        <div class="info">
+          <h3>${item["Child Name"] || "Unnamed"}</h3>
+          <p><b>Age:</b> ${item["Age"] || "N/A"}</p>
+          <p><b>Last Seen:</b> ${item["Last Seen Location"] || "N/A"}</p>
+          <p><b>Contact:</b> ${item["Contact"] || "N/A"}</p>
+        </div>`;
+      card.onclick = () => openModal(item);
+      container.appendChild(card);
+    });
+  }
+
+  function openModal(item) {
+    document.getElementById("modalPhoto").src = item["Photo Filename"]
+      ? `http://127.0.0.1:5000/photo/${item["Photo Filename"]}`
+      : "https://via.placeholder.com/400x300?text=No+Photo";
+    document.getElementById("modalName").innerText = item["Child Name"] || "Unnamed";
+    document.getElementById("modalAge").innerText = item["Age"] || "N/A";
+    document.getElementById("modalLocation").innerText = item["Last Seen Location"] || "N/A";
+    document.getElementById("modalDatetime").innerText = item["DateTime Last Seen"] || "N/A";
+    document.getElementById("modalDesc").innerText = item["Description"] || "—";
+    document.getElementById("modalFilledBy").innerText = item["Filled By"] || "Unknown";
+    document.getElementById("modalContact").innerText = item["Contact"] || "N/A";
+    document.getElementById("modalTimestamp").innerText = item["Timestamp"] || "";
+    document.getElementById("detailModal").style.display = "flex";
+  }
+
+  function closeModal() {
+    document.getElementById("detailModal").style.display = "none";
+  }
+
+  function filterComplaints() {
+    const term = document.getElementById("searchInput").value.toLowerCase();
+    const filtered = allComplaints.filter(c =>
+      (c["Child Name"] || "").toLowerCase().includes(term) ||
+      (c["Last Seen Location"] || "").toLowerCase().includes(term) ||
+      (c["Contact"] || "").includes(term)
+    );
+    displayComplaints(filtered);
+  }
+
+  // ========== CHAT ==========
+  async function loadMessages() {
+    const chatBox = document.getElementById("chatMessages");
+    try {
+      const res = await fetch("http://127.0.0.1:5000/get-messages");
+      const msgs = await res.json();
+
+      if (!msgs.length) {
+        chatBox.innerHTML = "<div>No messages yet...</div>";
+        return;
+      }
+
+      chatBox.innerHTML = msgs.map(m => `
+        <div class="${m.Gmail === 'admin' ? 'user-msg' : 'other-msg'}">
+          <b>${m.Name || 'User'}:</b> ${m.Message}
+        </div>
+      `).join("");
+
+      chatBox.scrollTop = chatBox.scrollHeight;
+    } catch {
+      chatBox.innerHTML = "⚠️ Unable to load chat.";
+    }
+  }
+
+  async function sendMessage() {
+    const msg = document.getElementById("chatInput").value.trim();
+    if (!msg) return;
+    document.getElementById("chatInput").value = "";
+
+    // You can replace "admin" with the logged-in user Gmail dynamically
+    await fetch("http://127.0.0.1:5000/send-message", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ gmail: "admin@gmail.com", message: msg })
+    });
+
+    loadMessages();
+  }
+
+  // Initialize
+  loadComplaints();
+  loadMessages();
+  setInterval(loadMessages, 5000);
+</script>
+
+</body>
+</html>

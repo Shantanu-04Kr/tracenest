@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>TRACE NEST</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: url("D://tracenest/trace.jpg") no-repeat center center fixed;
+      background-size: cover;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    /* 🔸 Main registration container */
+    .container {
+      background: #ff9800; /* Orange */
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+      width: 350px;
+      text-align: center;
+      color: white;
+    }
+
+    /* 🔹 Input boxes */
+    input {
+      width: 90%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      background-color: #e3f2fd; /* Light blue */
+      color: #000;
+      font-size: 14px;
+    }
+
+    /* ✅ Green Buttons */
+    button {
+      width: 90%;
+      padding: 10px;
+      margin: 8px 0;
+      border: none;
+      border-radius: 10px;
+      background: #4CAF50; /* Green */
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s ease;
+    }
+
+    button:hover {
+      background: white; /* Darker green */
+      transform: scale(1.02);
+    }
+
+    /* 💬 Comment box */
+    #comment {
+      margin-top: 15px;
+      font-size: 14px;
+      color: #333;
+      background: #fff3e0; /* Pale orange */
+      padding: 10px;
+      border-radius: 10px;
+      min-height: 50px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>TRACE NEST</h2>
+    <input type="email" id="gmail" placeholder="Enter Gmail">
+    <input type="text" id="otp" placeholder="Enter OTP">
+    <div id="comment">Please enter your Gmail to continue.</div>
+
+    <button id="FileAComplaint" onclick="window.location.href='file:///D://tracenest/complaint.html'">File a Complaint</button>
+    <button id="signUpBtn" onclick="window.location.href='file:///D://tracenest/register.html'">Sign Up</button>
+    <button id="signInBtn" onclick="signIn()">Sign In</button>
+
+   <button onclick="verifyGmail()">OK</button>
+  </div>
+<script>
+  const commentBox = document.getElementById("comment");
+
+  function validateGmail(gmail) {
+    return /^[a-zA-Z0-9._%+-]+@gmail\.com$/.test(gmail);
+  }
+
+  async function verifyGmail() {
+    const gmail = document.getElementById("gmail").value.trim();
+
+    if (!validateGmail(gmail)) {
+      commentBox.innerText = "Incorrect Gmail ID";
+      return;
+    }
+
+    const response = await fetch("/check-gmail", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ gmail })
+    });
+
+    const data = await response.json();
+    commentBox.innerText = data.message;
+
+    if (data.status === "exists") {
+      setTimeout(() => window.location.href = "/dashboard", 2000);
+    }
+  }
+
+  async function signUp() {
+    const gmail = document.getElementById("gmail").value.trim();
+
+    if (!validateGmail(gmail)) {
+      commentBox.innerText = "Incorrect Gmail ID";
+      return;
+    }
+
+    const response = await fetch("/sign-up", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ gmail })
+    });
+
+    const data = await response.json();
+    commentBox.innerText = data.message;
+
+    if (data.status === "success") {
+      setTimeout(() => window.location.href = "/dashboard", 2000);
+    }
+  }
+
+  function signIn() {
+    commentBox.innerText = "Please use the OK button to verify your Gmail.";
+  }
+
+  function fileComplaint() {
+    commentBox.innerText = "Redirecting to complaint form...";
+    // Future feature: redirect to complaint form page
+  }
+
+  // ✅ NEW FUNCTION — Real Sign In linked to Flask /signin route
+  async function signIn() {
+    const gmail = document.getElementById("gmail").value.trim();
+
+    if (!validateGmail(gmail)) {
+      commentBox.innerText = "❌ Invalid Gmail address. Please enter a valid Gmail.";
+      return;
+    }
+
+    try {
+      const response = await fetch("http://127.0.0.1:5000/signin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ gmail })
+      });
+
+      const data = await response.json();
+
+      if (data.status === "success") {
+        commentBox.innerText = "✅ Welcome! Redirecting...";
+        setTimeout(() => {
+          window.location.href = "dashboard.html";
+        }, 1500);
+      } else {
+        commentBox.innerText = "⚠️ " + data.message;
+      }
+    } catch (err) {
+      commentBox.innerText = "⚠️ Error connecting to Flask server.";
+    }
+  }
+</script>
+ 5 </body>
+</html>
